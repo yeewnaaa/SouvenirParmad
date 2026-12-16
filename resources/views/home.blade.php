@@ -28,6 +28,19 @@
     </div>
 </section>
 
+{{-- Weather Banner --}}
+@if ($suhu !== null)
+    <section class="container pt-4">
+        <div class="alert alert-info rounded-4 mb-0 d-flex align-items-center gap-3">
+            <i class="bi bi-cloud-sun-fill fs-2"></i>
+            <div>
+                <strong>Cuaca Jakarta Saat Ini</strong>
+                <div>Suhu saat ini: {{ $suhu }} °C</div>
+            </div>
+        </div>
+    </section>
+@endif
+
 {{-- Kategori --}}
 <section class="container py-5">
     <div class="d-flex justify-content-between align-items-end mb-4">

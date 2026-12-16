@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PesananController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\HomeController;
@@ -35,7 +36,14 @@ Route::post('/logout', [LoginController::class, 'destroy'])->name('logout')->mid
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Saat ini hanya Read. Pada praktikum CRUD, baris di bawah diganti dengan:
-    // Route::resource('products', AdminProductController::class)->except('show');
-    Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+    Route::resource('products', AdminProductController::class)
+        ->except(['show', 'destroy']);
+
+    Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])
+        ->name('products.destroy')
+        ->middleware('admin');
 });
+
+// Route API wilayah untuk form pesanan
+Route::get('/pesan', [PesananController::class, 'create']);
+Route::get('/pesan/kota/{id}', [PesananController::class, 'kota']);

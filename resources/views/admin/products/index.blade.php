@@ -23,9 +23,9 @@
             </form>
 
             {{-- KELAS: tombol ini akan mengarah ke route admin.products.create --}}
-            <button class="btn btn-brand" type="button" disabled title="Dibuat pada praktikum CRUD">
+            <a href="{{ route('admin.products.create') }}" class="btn btn-brand">
                 <i class="bi bi-plus-lg me-1"></i>Tambah produk
-            </button>
+            </a>
         </div>
 
         <div class="table-responsive">
@@ -60,8 +60,23 @@
                             <td class="text-end text-nowrap">
                                 <a href="{{ route('shop.show', $product->slug) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Lihat di situs"><i class="bi bi-eye"></i></a>
                                 {{-- KELAS: Ubah dan Hapus dibuat pada praktikum CRUD --}}
-                                <button class="btn btn-sm btn-outline-secondary" type="button" disabled title="Dibuat pada praktikum CRUD"><i class="bi bi-pencil"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" type="button" disabled title="Dibuat pada praktikum CRUD"><i class="bi bi-trash"></i></button>
+                                <a href="{{ route('admin.products.edit', $product) }}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Edit produk">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                @if (auth()->user()->is_admin)
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteProductModal"
+                                        data-action="{{ route('admin.products.destroy', $product) }}"
+                                        data-name="{{ $product->name }}"
+                                    >
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -82,3 +97,56 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<div class="modal fade" id="deleteProductModal" tabindex="-1"
+     aria-labelledby="deleteProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteProductModalLabel">
+                    Konfirmasi hapus produk
+                </h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                Apakah kamu yakin ingin menghapus produk
+                <strong id="deleteProductName"></strong>?
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                    Batal
+                </button>
+
+                <form id="deleteProductForm" method="POST">
+                    @csrf
+                    @method('DELETE')
+
+                    <button type="submit" class="btn btn-danger">
+                        Ya, hapus
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const deleteProductModal = document.getElementById('deleteProductModal');
+
+    deleteProductModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const action = button.getAttribute('data-action');
+        const name = button.getAttribute('data-name');
+
+        const form = document.getElementById('deleteProductForm');
+        form.setAttribute('action', action);
+
+        document.getElementById('deleteProductName').textContent = name;
+    });
+</script>
+@endpush

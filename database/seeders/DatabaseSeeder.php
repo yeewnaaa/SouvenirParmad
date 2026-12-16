@@ -17,7 +17,10 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@merch.test'],
             ['name' => 'Admin Merch', 'password' => 'password'],
         );
-
+        User::updateOrCreate(
+            ['email' => 'staf@merch.test'],
+            ['name' => 'Staf Merch', 'password' => 'password'],
+        );
         $this->call(ProductSeeder::class);
     }
 }
